@@ -1,0 +1,37 @@
+name: Build Fabric 26.1.x JAR
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository herunterladen
+        uses: actions/checkout@v4
+
+      - name: Java 25 einrichten
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+
+      - name: Gradle-Cache einrichten
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Gradle ausführbar machen
+        run: chmod +x gradlew
+
+      - name: Mod kompilieren
+        run: ./gradlew build
+
+      - name: Fertige JAR hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: fabric-mod-26.1
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
